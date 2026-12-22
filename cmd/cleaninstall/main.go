@@ -160,8 +160,22 @@ func deviceInfo() api.DeviceInfo {
 }
 
 // openBrowser opens url in the person's browser, as the signed-in user.
+// Only a page of the website this program talks to is opened: Explorer
+// would start a program if it were given one.
 func openBrowser(url string) {
-	windows.ShellExecute(0, u16("open"), u16("explorer.exe"), u16(`"`+url+`"`), nil, windows.SW_SHOWNORMAL)
+	if base := strings.TrimSuffix(cloudURL, "/"); base == "" || !strings.HasPrefix(url, base+"/") || strings.ContainsAny(url, "\"\r\n") {
+		guiLog.Printf("not opening %q: it is not a page of %s", url, base)
+		return
+	}
+	windows.ShellExecute(0, u16("open"), u16(explorerExe()), u16(`"`+url+`"`), nil, windows.SW_SHOWNORMAL)
+}
+
+// explorerExe is Windows' own Explorer, by its full path: this program
+// runs as administrator, and a bare "explorer.exe" could be a file placed
+// next to it or in the folder it was started from.
+func explorerExe() string {
+	winDir, _ := windows.GetSystemWindowsDirectory()
+	return filepath.Join(winDir, "explorer.exe")
 }
 
 func u16(s string) *uint16 {

@@ -169,7 +169,7 @@ func (o *oldFiles) openFolder() {
 	o.mu.Lock()
 	f := o.folder
 	o.mu.Unlock()
-	windows.ShellExecute(0, u16("open"), u16("explorer.exe"), u16(`"`+f+`"`), nil, windows.SW_SHOWNORMAL)
+	windows.ShellExecute(0, u16("open"), u16(explorerExe()), u16(`"`+f+`"`), nil, windows.SW_SHOWNORMAL)
 }
 
 func (o *oldFiles) fail(err error) {

@@ -39,10 +39,15 @@ func usbTest(args []string) int {
 	}
 	exe, _ := os.Executable()
 	rp := filepath.Join(filepath.Dir(exe), "usbtest-"+time.Now().Format("20060102-150405")+".txt")
-	rf, err := os.Create(rp)
+	// O_EXCL, and the admin-only data folder as the other place: this runs
+	// as administrator, and must not write through a file or link someone
+	// put there first.
+	rf, err := os.OpenFile(rp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
-		rp = filepath.Join(os.TempDir(), filepath.Base(rp))
-		rf, _ = os.Create(rp)
+		if winsys.SecureDir(dataDir()) == nil {
+			rp = filepath.Join(dataDir(), filepath.Base(rp))
+			rf, _ = os.OpenFile(rp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		}
 	}
 	var out io.Writer = con
 	if rf != nil {
@@ -175,7 +180,12 @@ Get-PnpDevice -PresentOnly | Where-Object { $_.Class -eq 'USB' -and $_.FriendlyN
 	}
 	p("formatted FAT32 at %s", root)
 	size := min(int64(512<<20), d.Size/4)
-	src := filepath.Join(os.TempDir(), "ci-usbtest.bin")
+	// In the admin-only data folder, not the Temp folder (see above).
+	if err := winsys.SecureDir(dataDir()); err != nil {
+		p("making a test file on this PC: %v", err)
+		return done(1)
+	}
+	src := filepath.Join(dataDir(), "ci-usbtest.bin")
 	defer os.Remove(src)
 	t := time.Now()
 	if err := randomFile(src, size); err != nil {

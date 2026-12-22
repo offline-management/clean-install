@@ -385,6 +385,9 @@ func (a *Agent) startLocked(origin string, full bool) error { return a.startJob(
 
 // startJob starts a backup (gold: a gold-source capture); a.mu is held.
 func (a *Agent) startJob(origin string, full, gold bool) error {
+	if a.cfg.Backup == nil {
+		return errors.New("this program does not make backups") // Clean Install
+	}
 	if a.job != nil {
 		return ErrBusy
 	}
