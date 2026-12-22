@@ -1,0 +1,33 @@
+# Checks every push and pull request: the code is formatted, go vet finds
+# nothing, and both programs build. The built programs and their SHA-256
+# are kept with the run, to compare with a release.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Formatting
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: go vet
+        run: |
+          GOOS=windows GOARCH=amd64 go vet ./...
+          GOOS=windows GOARCH=arm64 go vet ./...
+      - name: Build
+        run: ./build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: clean-install
+          path: dist/
