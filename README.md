@@ -39,5 +39,28 @@ Needs only Go. It builds `dist/clean-install-amd64.exe` and
 reproducible: the same source and Go version give the same files, so you
 can check a released program against this source.
 
-Clean Install is made by offline.management Inc. (doing business as
-Cleaninstall.com). It is not made by or affiliated with Microsoft.
+## Licence
+
+Copyright © 2026 offline.management Inc. (doing business as
+Cleaninstall.com).
+
+The source code is under the [PolyForm Strict License 1.0.0](LICENSE.md).
+In short: you may read it, build it and run it for noncommercial purposes,
+for example to check what the program does or to compare your build with a
+release. You may not redistribute it, change it or use it commercially. The
+licence text is what counts, not this summary.
+
+- The program you download from cleaninstall.com is offered under that
+  site's [terms](https://cleaninstall.com/clean-install/terms), which let
+  anyone use it.
+- The Go standard library and the two modules built into the program keep
+  their own licences: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- For any other use, write to privacy@cleaninstall.com.
+
+## Contributions
+
+We don't accept code contributions (pull requests) at the moment. Reports
+of problems are welcome as issues; for a security problem, follow
+[SECURITY.md](SECURITY.md) instead of opening an issue.
+
+Clean Install is not made by or affiliated with Microsoft.
