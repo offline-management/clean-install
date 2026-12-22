@@ -13,7 +13,7 @@ Windows PE, to find the PC's disk and install Windows on it.
 - What it does, step by step: <https://cleaninstall.com/clean-install>
 - Exactly what each privacy level sets: <https://cleaninstall.com/clean-install/faq>
 - What it reads from a PC and sends: <https://cleaninstall.com/clean-install/privacy>
-- Terms (Clean Install is in beta, for authorized testers): <https://cleaninstall.com/clean-install/terms>
+- Terms (Clean Install is in beta): <https://cleaninstall.com/clean-install/terms>
 
 ## What is here
 
