@@ -8,7 +8,10 @@ person's data.
 
 Please do not open a public issue for a security problem.
 
-Email **privacy@cleaninstall.com** with "Security" in the subject. Say:
+Use **Report a vulnerability** on this repository's
+[Security tab](https://github.com/offline-management/clean-install/security/advisories/new),
+which sends the report to us privately. Or email
+**privacy@cleaninstall.com** with "Security" in the subject. Say:
 
 - what you found, and in which file or release (the release's date, or the
   program's SHA-256);
