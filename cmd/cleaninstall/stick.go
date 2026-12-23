@@ -161,6 +161,9 @@ func startStick(arg string) error {
 				guiLog.Printf("stick: reporting: %v", e)
 			}
 			cancel()
+			if err == nil {
+				sendDrivers(c)
+			}
 		}
 	}()
 	return nil
@@ -178,6 +181,9 @@ func writeStick(ctx context.Context, id string, backup bool) (res api.CIWritten,
 		return res, err
 	}
 	res.StickID = plan.StickID
+	sending.Lock()
+	sending.wanted = plan.SendDrivers
+	sending.Unlock()
 	path, err := isoPath(plan.ISO.SHA256)
 	if err != nil {
 		return res, err

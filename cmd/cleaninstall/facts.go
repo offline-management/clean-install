@@ -209,6 +209,7 @@ func profileSSID(b []byte) string {
 
 type stickDriver struct {
 	dir, name, label string // the driver store folder, oemN, "Class: Provider"
+	inf              string // the INF's file name in dir
 }
 
 // stickDrivers are the PC's third-party driver packages the stick carries:
@@ -233,7 +234,7 @@ func stickDrivers() []stickDriver {
 			continue
 		}
 		label := strings.TrimSpace(info.Class + ": " + info.Provider)
-		res = append(res, stickDriver{dir: filepath.Dir(store), name: strings.TrimSuffix(strings.ToLower(pub), ".inf"), label: label})
+		res = append(res, stickDriver{dir: filepath.Dir(store), name: strings.TrimSuffix(strings.ToLower(pub), ".inf"), label: label, inf: filepath.Base(store)})
 	}
 	sort.Slice(res, func(i, j int) bool { return res[i].label < res[j].label })
 	return res

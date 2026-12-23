@@ -300,6 +300,9 @@ func current() view {
 	case w != nil && w.State == "failed":
 		return view{status: "The USB stick was not written: " + w.Error, can: true}
 	case w != nil && w.State == "done":
+		if s, busy := sendingState(); s != "" {
+			return view{status: s, working: busy, can: true}
+		}
 		return view{status: "The USB stick is ready. Follow the last step on your PC's page.", can: true}
 	case st.Gathered == "" && st.GatherErr == "":
 		return view{status: "Looking at this PC…", working: true, can: true}

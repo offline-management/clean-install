@@ -736,6 +736,9 @@ type CIStickPlan struct {
 	// on the PC has.
 	StickID string `json:"stickId,omitempty"`
 	Wifi    bool   `json:"wifi,omitempty"`
+	// SendDrivers: the person left "send a copy of my PC's drivers"
+	// ticked. Clean Install then uploads them once the stick is written.
+	SendDrivers bool `json:"sendDrivers,omitempty"`
 }
 
 // CIWritten reports a stick written (or not).
