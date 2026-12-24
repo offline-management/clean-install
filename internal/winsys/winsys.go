@@ -7,6 +7,7 @@ package winsys
 
 import (
 	"archive/zip"
+	"bufio"
 	"context"
 	"encoding/base64"
 	"encoding/binary"
@@ -67,6 +68,39 @@ func PowerShell(ctx context.Context, script string, env []string) (string, error
 		return string(out), fmt.Errorf("powershell: %v: %s %s", err, strings.TrimSpace(string(out)), strings.TrimSpace(stderr.String()))
 	}
 	return string(out), nil
+}
+
+// PowerShellLines runs a script like PowerShell, giving each line of its
+// output to line as it is printed (a long script's progress).
+func PowerShellLines(ctx context.Context, script string, env []string, line func(string)) (string, error) {
+	u := utf16.Encode([]rune(script))
+	b := make([]byte, len(u)*2)
+	for i, c := range u {
+		b[2*i], b[2*i+1] = byte(c), byte(c>>8)
+	}
+	cmd := HiddenCmd(ctx, System32(`WindowsPowerShell\v1.0\powershell.exe`), "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+		"-EncodedCommand", base64.StdEncoding.EncodeToString(b))
+	if env != nil {
+		cmd.Env = append(os.Environ(), env...)
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return "", err
+	}
+	if err := cmd.Start(); err != nil {
+		return "", err
+	}
+	var out strings.Builder
+	sc := bufio.NewScanner(stdout)
+	sc.Buffer(make([]byte, 64<<10), 1<<20)
+	for sc.Scan() {
+		out.WriteString(sc.Text() + "\n")
+		line(sc.Text())
+	}
+	if err := cmd.Wait(); err != nil {
+		return out.String(), fmt.Errorf("powershell: %v", err)
+	}
+	return out.String(), nil
 }
 
 // ReplyLine returns the first output line starting with one of the prefixes.
