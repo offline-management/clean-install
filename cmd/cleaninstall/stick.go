@@ -239,6 +239,9 @@ func fillStick(ctx context.Context, root, ntfs, path string, plan *api.CIStickPl
 	if err := copyISO(ctx, iso, root); err != nil {
 		return fmt.Errorf("copying Windows to the stick: %w", err)
 	}
+	if err := boot2023(ctx, iso, root); err != nil {
+		return err
+	}
 
 	// This PC's files, drivers, and this program.
 	setStick(func(s *api.USBWrite) { s.State = "verifying" })
