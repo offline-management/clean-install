@@ -855,10 +855,17 @@ func (c *Client) Resuming(ctx context.Context, url string, patience time.Duratio
 	return &resuming{c: c, ctx: ctx, url: url, patience: patience, onRetry: onRetry}
 }
 
+// ResumingFresh is Resuming for a link that expires: fresh is asked for
+// the current link before every connection, and "" keeps the last one.
+func (c *Client) ResumingFresh(ctx context.Context, url string, fresh func() string, patience time.Duration, onRetry func(error)) io.ReadCloser {
+	return &resuming{c: c, ctx: ctx, url: url, fresh: fresh, patience: patience, onRetry: onRetry}
+}
+
 type resuming struct {
 	c        *Client
 	ctx      context.Context
 	url      string
+	fresh    func() string
 	patience time.Duration
 	onRetry  func(error)
 	rc       io.ReadCloser
@@ -872,6 +879,11 @@ func (r *resuming) Read(p []byte) (int, error) {
 	}
 	for {
 		if r.rc == nil {
+			if r.fresh != nil {
+				if u := r.fresh(); u != "" {
+					r.url = u
+				}
+			}
 			rc, err := r.c.Open(r.ctx, r.url, r.off)
 			if err != nil {
 				if r.ctx.Err() != nil || time.Since(r.lastOK) > r.patience {

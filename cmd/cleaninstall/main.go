@@ -93,6 +93,14 @@ func main() {
 		os.Exit(usbTest(os.Args[2:]))
 	default:
 		old := oldFilesHere()
+		// The Intel and AMD version also starts on an ARM PC (Windows
+		// emulates it), but it would report the PC as Intel and make a
+		// stick that PC cannot start from: send the person to the ARM one.
+		if old == nil && runtime.GOARCH != "arm64" && nativeARM64() {
+			messageBox(0, "This PC has an ARM processor (such as Snapdragon). This is the Intel and AMD version of Clean Install, and it cannot make a stick for this PC.\n\nPress OK to download the ARM version, then run that one.", appName, mbIconWarning)
+			openBrowser(strings.TrimSuffix(cloudURL, "/") + "/download/clean-install-arm64.exe")
+			return
+		}
 		if !windows.GetCurrentProcessToken().IsElevated() {
 			msg := "Clean Install needs administrator rights to read this PC's drivers and write the USB stick."
 			if old != nil {
@@ -103,6 +111,16 @@ func main() {
 		}
 		runWindow(old)
 	}
+}
+
+// nativeARM64 reports whether the PC's own processor is ARM64, whatever
+// this program was built for.
+func nativeARM64() bool {
+	var process, native uint16
+	if err := windows.IsWow64Process2(windows.CurrentProcess(), &process, &native); err != nil {
+		return false
+	}
+	return native == 0xAA64 // IMAGE_FILE_MACHINE_ARM64
 }
 
 // dataDir holds the PC's identity (and so its page's link) and logs; only
