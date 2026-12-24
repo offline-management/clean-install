@@ -61,6 +61,22 @@ func (c *Client) maxOffline() time.Duration {
 	return DefaultMaxOffline
 }
 
+var dialer = &net.Dialer{Timeout: 20 * time.Second, KeepAlive: 30 * time.Second}
+
+// dialIPv4First connects over IPv4 where the network has it, else as
+// usual. The portal tells that a PC started from its restore stick is the
+// PC a backup came from partly by the address both reached it from: a
+// network with IPv4 and IPv6 gave Windows one kind and the restore
+// system the other, and the PC's own backup looked like another PC's.
+func dialIPv4First(ctx context.Context, network, addr string) (net.Conn, error) {
+	if network == "tcp" {
+		if c, err := dialer.DialContext(ctx, "tcp4", addr); err == nil {
+			return c, nil
+		}
+	}
+	return dialer.DialContext(ctx, network, addr)
+}
+
 // New creates a client. pins are base64url SHA-256 fingerprints of
 // certificates to accept when a server's certificate is not trusted by the
 // system (self-signed portal and built-in storage).
@@ -78,7 +94,7 @@ func New(base string, pins ...string) (*Client, error) {
 	}
 	tr := &http.Transport{
 		Proxy:                 http.ProxyFromEnvironment,
-		DialContext:           (&net.Dialer{Timeout: 20 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+		DialContext:           dialIPv4First,
 		TLSHandshakeTimeout:   20 * time.Second,
 		ResponseHeaderTimeout: 2 * time.Minute,
 		MaxIdleConnsPerHost:   16,
